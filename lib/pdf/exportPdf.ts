@@ -17,6 +17,7 @@ import { foldMapRows, pairUp } from "@/lib/foldMap";
 import { SITE_URL } from "@/lib/site";
 import { silhouetteRects } from "@/lib/silhouette";
 import { makeCutout } from "@/lib/imageCutout";
+import { track } from "@/lib/analytics";
 
 /** Load the logo once as a data URL so jsPDF can embed it. */
 async function loadLogo(): Promise<{
@@ -139,6 +140,7 @@ export async function exportPatternPdf(
   image?: string | null
 ): Promise<void> {
   const { config, pages } = pattern;
+  track("download_pdf", { layout, mode: config.mode });
   // Single-line MMF always carries exactly one [top, bottom] pair per leaf,
   // so it gets the fixed Top/Bottom column layout below. Multiline MMF (2-3
   // fold bands per leaf) and Cut & Fold both need a variable Mn-per-leaf

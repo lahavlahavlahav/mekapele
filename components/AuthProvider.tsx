@@ -24,6 +24,7 @@ import {
   getIdToken,
 } from "@/lib/firebase/client";
 import { useStore } from "@/lib/store";
+import { track } from "@/lib/analytics";
 
 interface AuthContextValue {
   user: User | null;
@@ -82,14 +83,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signIn = useCallback(async () => {
     await signInWithGoogle();
+    track("login", { method: "google" });
   }, []);
 
   const signInEmail = useCallback(async (email: string, password: string) => {
     await signInWithEmail(email, password);
+    track("login", { method: "email" });
   }, []);
 
   const signUpEmail = useCallback(async (email: string, password: string) => {
     await signUpWithEmail(email, password);
+    track("sign_up", { method: "email" });
   }, []);
 
   const signOut = useCallback(async () => {

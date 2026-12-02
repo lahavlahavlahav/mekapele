@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { GROW_MONTHLY_PAYMENT_URL, MONTHLY_PLAN } from "@/lib/pricing";
 import { useSubscription } from "@/lib/hooks/useSubscription";
+import { track } from "@/lib/analytics";
 
 export default function SubscribeModal({
   onClose,
@@ -23,6 +24,11 @@ export default function SubscribeModal({
   // Grow opens in a new tab and doesn't always send the buyer back, so this
   // tab waits for the webhook: poll the pass until it turns active.
   const [waiting, setWaiting] = useState(false);
+
+  useEffect(() => {
+    track("subscribe_view", { source: reason ? "generate_blocked" : "badge" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (!waiting) return;
@@ -96,7 +102,10 @@ export default function SubscribeModal({
           href={GROW_MONTHLY_PAYMENT_URL}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => setWaiting(true)}
+          onClick={() => {
+            track("begin_checkout", { value: MONTHLY_PLAN.priceIls, currency: "ILS" });
+            setWaiting(true);
+          }}
           className="block w-full py-3 rounded-[var(--radius)] font-semibold text-white text-center"
           style={{ background: "var(--coral)" }}
         >

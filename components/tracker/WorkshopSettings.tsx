@@ -16,6 +16,7 @@ import {
 } from "@/lib/types";
 import Field from "@/components/ui/Field";
 import Disclosure from "@/components/ui/Disclosure";
+import { track } from "@/lib/analytics";
 
 const Preview3DModal = dynamic(() => import("@/components/Preview3D/Preview3DModal"), { ssr: false });
 
@@ -75,6 +76,7 @@ export default function WorkshopSettings() {
     try {
       const grid = await extractPixelGrid(await imageFile());
       setPreview(generateFoldingPattern(grid, draft));
+      track("preview_3d", { mode: draft.mode, source: "workshop" });
     } catch (e) {
       setError(e instanceof Error ? e.message : "תצוגת התלת-ממד נכשלה. נסו שוב.");
     } finally {

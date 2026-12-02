@@ -9,6 +9,7 @@ import { SITE_URL } from "@/lib/site";
 import { silhouetteRects } from "@/lib/silhouette";
 import { makeCutout } from "@/lib/imageCutout";
 import type { FoldingPattern } from "@/lib/types";
+import { track } from "@/lib/analytics";
 
 /** Mode 1 — Print-Ready Export: branded table, or a visual fold-map chart. */
 export default function PrintExport() {
@@ -74,7 +75,10 @@ export default function PrintExport() {
             </button>
           </div>
           <button
-            onClick={() => window.print()}
+            onClick={() => {
+              track("print_pattern");
+              window.print();
+            }}
             className="px-4 py-2 rounded-lg font-semibold text-white"
             style={{ background: "var(--coral)" }}
           >

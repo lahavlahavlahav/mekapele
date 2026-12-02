@@ -17,6 +17,7 @@ import SubscribeModal from "./subscription/SubscribeModal";
 import { useSubscription } from "@/lib/hooks/useSubscription";
 import HomeLogo from "@/components/HomeLogo";
 import { looksLikePhoto } from "@/lib/lineArt/lineArt";
+import { track } from "@/lib/analytics";
 
 // Three.js touches the DOM/WebGL - never render it on the server.
 const Preview3DModal = dynamic(() => import("./Preview3D/Preview3DModal"), { ssr: false });
@@ -111,6 +112,7 @@ export default function ConfigPanel({ children }: { children?: ReactNode }) {
 
   const onPick = async (f: File | null) => {
     if (!f) return acceptFile(null);
+    track("upload_image", { file_type: f.type || "unknown" });
     setError(null);
     setCheckingPhoto(true);
     try {
@@ -218,13 +220,16 @@ export default function ConfigPanel({ children }: { children?: ReactNode }) {
       const json = await res.json();
       if (!res.ok) {
         if (res.status === 402) {
+          track("generate_blocked", { mode: config.mode });
           refreshSubscription();
           setSubscribeReason("כדי ליצור תבניות צריך מנוי פעיל. עם המנוי - כמה תבניות שרוצים כל החודש.");
         } else {
+          track("generate_error", { status: res.status });
           setError(json.error || "יצירת התבנית נכשלה. נסו שוב.");
         }
         return;
       }
+      track("generate_pattern", { mode: config.mode });
       loadPattern(json.pattern, thumb, sourceImg);
       setView("tracker");
     } catch (e) {
@@ -247,6 +252,7 @@ export default function ConfigPanel({ children }: { children?: ReactNode }) {
       ]);
       const pattern = generateFoldingPattern(grid, config);
       setPreview3D({ pattern, coverImageUrl: thumb });
+      track("preview_3d", { mode: config.mode, source: "settings" });
     } catch (e) {
       setError(e instanceof Error ? e.message : "תצוגת התלת-ממד נכשלה. נסו שוב.");
     } finally {
@@ -324,10 +330,12 @@ export default function ConfigPanel({ children }: { children?: ReactNode }) {
         <PhotoToLineArtModal
           file={lineArtSource}
           onUse={(f) => {
+            track("line_art_used", { how: "lines" });
             setLineArtSource(null);
             acceptFile(f);
           }}
           onUseOriginal={(cropped) => {
+            track("line_art_used", { how: "original" });
             if (!cropped) return useOriginal(lineArtSource);
             setLineArtSource(null);
             acceptFile(cropped);
